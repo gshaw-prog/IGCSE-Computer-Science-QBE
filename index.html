@@ -11,13 +11,16 @@
         .qbe-table input[type="text"] {
             width: 100%; border: none; background: transparent; padding: 4px; outline: none;
         }
-        .qbe-table td { border: 1px solid #cbd5e1; height: 40px; }
+        .qbe-table td { border: 1px solid #cbd5e1; height: 40px; transition: background 0.3s; }
         .qbe-table th { background-color: #f1f5f9; text-align: left; padding-left: 12px; font-weight: 600; font-size: 0.875rem; color: #475569; width: 120px; }
         .check-box { width: 20px; height: 20px; cursor: pointer; }
+        .tutorial-highlight { background-color: #fef08a !important; outline: 2px solid #eab308; z-index: 10; position: relative; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
     </style>
 </head>
 <body class="p-4 md:p-8">
-    <div class="max-w-5xl mx-auto">
+    <div class="max-w-6xl mx-auto">
         <!-- Header -->
         <header class="mb-8 border-b pb-4 flex justify-between items-end">
             <div>
@@ -25,9 +28,17 @@
                 <p class="text-slate-500">IGCSE Computer Science (0478) Database Mastery</p>
             </div>
             <div class="text-right">
-                <span id="progress-text" class="text-sm font-bold text-blue-600 uppercase tracking-widest">Task 1 of 3</span>
+                <span id="progress-text" class="text-sm font-bold text-blue-600 uppercase tracking-widest">Tutorial Mode</span>
             </div>
         </header>
+
+        <!-- Tutorial Banner -->
+        <div id="tutorial-box" class="mb-6 bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-xl shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-white rounded-full p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                <div id="tutorial-content" class="text-amber-900 font-medium">Welcome! Let's start with a tutorial. Follow the highlighted steps.</div>
+            </div>
+        </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Left Panel: Instructions & Data -->
@@ -35,13 +46,13 @@
                 <section class="bg-white p-6 rounded-xl shadow-sm border">
                     <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
                         <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                        Current Task
+                        Requirement
                     </h2>
                     <p id="task-requirement" class="text-slate-700 leading-relaxed"></p>
                 </section>
 
                 <section class="bg-white p-6 rounded-xl shadow-sm border overflow-x-auto">
-                    <h2 class="text-lg font-bold mb-4">Reference Table: COMPUTERS</h2>
+                    <h2 class="text-lg font-bold mb-4">Table: COMPUTERS</h2>
                     <table class="w-full text-xs text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-50">
@@ -51,9 +62,7 @@
                                 <th class="border p-2">Price</th>
                             </tr>
                         </thead>
-                        <tbody id="reference-data">
-                            <!-- Populated by JS -->
-                        </tbody>
+                        <tbody id="reference-data"></tbody>
                     </table>
                 </section>
             </div>
@@ -67,45 +76,45 @@
                         <table class="qbe-table w-full border-collapse mb-6">
                             <tr id="row-field">
                                 <th>Field:</th>
-                                <td><input type="text" data-row="field" data-col="0"></td>
-                                <td><input type="text" data-row="field" data-col="1"></td>
-                                <td><input type="text" data-row="field" data-col="2"></td>
-                                <td><input type="text" data-row="field" data-col="3"></td>
+                                <td id="cell-f0"><input type="text" data-row="field" data-col="0"></td>
+                                <td id="cell-f1"><input type="text" data-row="field" data-col="1"></td>
+                                <td id="cell-f2"><input type="text" data-row="field" data-col="2"></td>
+                                <td id="cell-f3"><input type="text" data-row="field" data-col="3"></td>
                             </tr>
                             <tr id="row-table">
                                 <th>Table:</th>
-                                <td><input type="text" data-row="table" data-col="0"></td>
-                                <td><input type="text" data-row="table" data-col="1"></td>
-                                <td><input type="text" data-row="table" data-col="2"></td>
-                                <td><input type="text" data-row="table" data-col="3"></td>
+                                <td id="cell-t0"><input type="text" data-row="table" data-col="0"></td>
+                                <td id="cell-t1"><input type="text" data-row="table" data-col="1"></td>
+                                <td id="cell-t2"><input type="text" data-row="table" data-col="2"></td>
+                                <td id="cell-t3"><input type="text" data-row="table" data-col="3"></td>
                             </tr>
                             <tr id="row-sort">
                                 <th>Sort:</th>
-                                <td><input type="text" data-row="sort" data-col="0" placeholder="Asc/Desc"></td>
-                                <td><input type="text" data-row="sort" data-col="1" placeholder="Asc/Desc"></td>
-                                <td><input type="text" data-row="sort" data-col="2" placeholder="Asc/Desc"></td>
-                                <td><input type="text" data-row="sort" data-col="3" placeholder="Asc/Desc"></td>
+                                <td id="cell-s0"><input type="text" data-row="sort" data-col="0"></td>
+                                <td id="cell-s1"><input type="text" data-row="sort" data-col="1"></td>
+                                <td id="cell-s2"><input type="text" data-row="sort" data-col="2"></td>
+                                <td id="cell-s3"><input type="text" data-row="sort" data-col="3"></td>
                             </tr>
                             <tr id="row-show">
                                 <th>Show:</th>
-                                <td class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="0"></td>
-                                <td class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="1"></td>
-                                <td class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="2"></td>
-                                <td class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="3"></td>
+                                <td id="cell-w0" class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="0"></td>
+                                <td id="cell-w1" class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="1"></td>
+                                <td id="cell-w2" class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="2"></td>
+                                <td id="cell-w3" class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="3"></td>
                             </tr>
                             <tr id="row-criteria">
                                 <th>Criteria:</th>
-                                <td><input type="text" data-row="criteria" data-col="0"></td>
-                                <td><input type="text" data-row="criteria" data-col="1"></td>
-                                <td><input type="text" data-row="criteria" data-col="2"></td>
-                                <td><input type="text" data-row="criteria" data-col="3"></td>
+                                <td id="cell-c0"><input type="text" data-row="criteria" data-col="0"></td>
+                                <td id="cell-c1"><input type="text" data-row="criteria" data-col="1"></td>
+                                <td id="cell-c2"><input type="text" data-row="criteria" data-col="2"></td>
+                                <td id="cell-c3"><input type="text" data-row="criteria" data-col="3"></td>
                             </tr>
                             <tr id="row-or">
                                 <th>Or:</th>
-                                <td><input type="text" data-row="or" data-col="0"></td>
-                                <td><input type="text" data-row="or" data-col="1"></td>
-                                <td><input type="text" data-row="or" data-col="2"></td>
-                                <td><input type="text" data-row="or" data-col="3"></td>
+                                <td id="cell-o0"><input type="text" data-row="or" data-col="0"></td>
+                                <td id="cell-o1"><input type="text" data-row="or" data-col="1"></td>
+                                <td id="cell-o2"><input type="text" data-row="or" data-col="2"></td>
+                                <td id="cell-o3"><input type="text" data-row="or" data-col="3"></td>
                             </tr>
                         </table>
                     </div>
@@ -127,7 +136,7 @@
                         <div>
                             <h3 id="feedback-title" class="font-bold text-lg"></h3>
                             <p id="feedback-msg" class="text-slate-600 mt-1"></p>
-                            <button id="next-btn" onclick="nextTask()" class="hidden mt-4 bg-slate-900 text-white px-6 py-2 rounded-md font-medium">Next Task →</button>
+                            <button id="next-btn" onclick="nextTask()" class="hidden mt-4 bg-slate-900 text-white px-6 py-2 rounded-md font-medium">Move to Next Task →</button>
                         </div>
                     </div>
                 </div>
@@ -138,32 +147,43 @@
     <script>
         const tasks = [
             {
+                id: 0,
+                isTutorial: true,
+                requirement: "<b>Tutorial</b>: Let's find all 'Laptops' and show their Brand and Price. Step 1: Add 'Brand', 'Type', and 'Price' to the Field row.",
+                steps: [
+                    { msg: "Type 'Brand' in the first Field box.", highlight: "cell-f0", expected: "Brand" },
+                    { msg: "Type 'Type' in the second Field box.", highlight: "cell-f1", expected: "Type" },
+                    { msg: "Type 'Price' in the third Field box.", highlight: "cell-f2", expected: "Price" },
+                    { msg: "Fill the Table row with 'COMPUTERS' for all active columns.", highlight: "row-table", expected: "COMPUTERS" },
+                    { msg: "We want to find Laptops. In the Criteria row under 'Type', type <b>\"Laptop\"</b> (include quotes!).", highlight: "cell-c1", expected: "\"Laptop\"" },
+                    { msg: "We only want to see the Brand and Price. Tick the 'Show' boxes for Brand and Price, but leave Type unticked.", highlight: "row-show", type: "tick" }
+                ],
+                solution: { fields: ["Brand", "Type", "Price"], show: ["Brand", "Price"], criteria: {"Type": ["\"Laptop\""]} }
+            },
+            {
                 id: 1,
                 requirement: "Display the <b>Brand</b>, <b>Type</b>, and <b>Price</b> for all items where the <b>Type</b> is \"Laptop\". Sort the results by <b>Price</b> in ascending order.",
-                solution: {
-                    fields: ["Brand", "Type", "Price"],
-                    criteria: { "Type": ["\"Laptop\""] },
-                    sort: { "Price": "Ascending" },
-                    show: ["Brand", "Type", "Price"]
-                }
+                solution: { fields: ["Brand", "Type", "Price"], criteria: { "Type": ["\"Laptop\""] }, sort: { "Price": "Ascending" }, show: ["Brand", "Type", "Price"] }
             },
             {
                 id: 2,
                 requirement: "Display the <b>ProdID</b> and <b>StockLevel</b> for any \"Apex\" brand computer that has a <b>StockLevel</b> of less than 10.",
-                solution: {
-                    fields: ["Brand", "ProdID", "StockLevel"],
-                    criteria: { "Brand": ["\"Apex\""], "StockLevel": ["< 10"] },
-                    show: ["ProdID", "StockLevel"]
-                }
+                solution: { fields: ["Brand", "ProdID", "StockLevel"], criteria: { "Brand": ["\"Apex\""], "StockLevel": ["< 10"] }, show: ["ProdID", "StockLevel"] }
             },
             {
                 id: 3,
-                requirement: "Show the <b>Brand</b> and <b>Price</b> for computers that are either \"Desktops\" OR have a <b>Price</b> greater than 1000.",
-                solution: {
-                    fields: ["Type", "Brand", "Price"],
-                    criteria: { "Type": ["\"Desktop\""], "Price": ["", "> 1000"] }, // Note: "" for first row if logic is OR
-                    show: ["Brand", "Price"]
-                }
+                requirement: "Show the <b>Brand</b> and <b>Price</b> for computers that are either \"Desktop\" OR have a <b>Price</b> greater than 1000.",
+                solution: { fields: ["Type", "Brand", "Price"], criteria: { "Type": ["\"Desktop\""], "Price": ["", "> 1000"] }, show: ["Brand", "Price"] }
+            },
+            {
+                id: 4,
+                requirement: "Search for all items where the <b>Brand</b> is NOT \"Zenith\". Display the <b>ProdID</b> and <b>Brand</b>, sorted by <b>ProdID</b> descending.",
+                solution: { fields: ["Brand", "ProdID"], criteria: { "Brand": ["<> \"Zenith\""] }, sort: { "ProdID": "Descending" }, show: ["ProdID", "Brand"] }
+            },
+            {
+                id: 5,
+                requirement: "Display the <b>Type</b> and <b>Price</b> for any computer where the <b>Price</b> is between 400 and 900 inclusive (AND logic).",
+                solution: { fields: ["Price", "Type"], criteria: { "Price": [">= 400 AND <= 900"] }, show: ["Type", "Price"] }
             }
         ];
 
@@ -176,10 +196,60 @@
         ];
 
         let currentTaskIdx = 0;
+        let tutorialStep = 0;
 
         function init() {
             renderData();
             loadTask();
+            setupTutorial();
+        }
+
+        function setupTutorial() {
+            if (tasks[currentTaskIdx].isTutorial) {
+                document.getElementById('tutorial-box').classList.remove('hidden');
+                runTutorialStep();
+            } else {
+                document.getElementById('tutorial-box').classList.add('hidden');
+            }
+        }
+
+        function runTutorialStep() {
+            const task = tasks[currentTaskIdx];
+            const step = task.steps[tutorialStep];
+            document.querySelectorAll('td').forEach(el => el.classList.remove('tutorial-highlight', 'pulse'));
+            
+            if (step) {
+                document.getElementById('tutorial-content').innerHTML = step.msg;
+                const highlightEl = document.getElementById(step.highlight);
+                if (highlightEl) highlightEl.classList.add('tutorial-highlight', 'pulse');
+                
+                // For tutorial, we check as they type
+                const inputs = document.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.oninput = () => {
+                        if (step.type !== 'tick' && input.value.trim().toLowerCase() === step.expected.toLowerCase()) {
+                            tutorialStep++;
+                            runTutorialStep();
+                        }
+                    };
+                    input.onclick = () => {
+                        if (step.type === 'tick' && input.type === 'checkbox') {
+                            // Tutorial specific hack for the checkbox step
+                            setTimeout(() => {
+                                const bShow = document.querySelector('input[data-row="show"][data-col="0"]').checked;
+                                const pShow = document.querySelector('input[data-row="show"][data-col="2"]').checked;
+                                const tShow = document.querySelector('input[data-row="show"][data-col="1"]').checked;
+                                if (bShow && pShow && !tShow) {
+                                    tutorialStep++;
+                                    runTutorialStep();
+                                }
+                            }, 100);
+                        }
+                    };
+                });
+            } else {
+                document.getElementById('tutorial-content').innerHTML = "Tutorial Complete! Click 'Submit Answer' to finish this task.";
+            }
         }
 
         function renderData() {
@@ -197,9 +267,10 @@
         function loadTask() {
             const task = tasks[currentTaskIdx];
             document.getElementById('task-requirement').innerHTML = task.requirement;
-            document.getElementById('progress-text').innerText = `Task ${task.id} of ${tasks.length}`;
+            document.getElementById('progress-text').innerText = task.isTutorial ? "Tutorial Mode" : `Task ${task.id} of 5`;
             document.getElementById('feedback').classList.add('hidden');
             clearGrid();
+            setupTutorial();
         }
 
         function clearGrid() {
@@ -215,7 +286,6 @@
             const iconEl = document.getElementById('feedback-icon');
             const nextBtn = document.getElementById('next-btn');
 
-            // Collect User Inputs
             let userGrid = [];
             for(let col=0; col<4; col++) {
                 let colData = {
@@ -229,61 +299,50 @@
                 if(colData.field) userGrid.push(colData);
             }
 
-            // Simple Validation Logic
             let errors = [];
-            
-            // 1. Check required fields
             task.solution.fields.forEach(f => {
-                if(!userGrid.find(u => u.field.toLowerCase() === f.toLowerCase())) {
-                    errors.push(`Missing field: ${f}`);
-                }
+                if(!userGrid.find(u => u.field.toLowerCase() === f.toLowerCase())) errors.push(`Missing required field: <b>${f}</b>`);
             });
 
-            // 2. Check Show status
             userGrid.forEach(u => {
                 const shouldShow = task.solution.show.some(s => s.toLowerCase() === u.field.toLowerCase());
-                if(shouldShow && !u.show) errors.push(`Field '${u.field}' should be shown.`);
-                if(!shouldShow && u.show) errors.push(`Field '${u.field}' should NOT be shown.`);
+                if(shouldShow && !u.show) errors.push(`Field <b>'${u.field}'</b> must be shown.`);
+                if(!shouldShow && u.show) errors.push(`Field <b>'${u.field}'</b> should not be shown.`);
+                if(!u.table || u.table.toUpperCase() !== "COMPUTERS") errors.push(`Table row for <b>'${u.field}'</b> is incorrect or missing.`);
             });
 
-            // 3. Check Criteria (Basic String/Operator Match)
             for(let key in task.solution.criteria) {
                 const userCol = userGrid.find(u => u.field.toLowerCase() === key.toLowerCase());
                 if(!userCol) continue;
-                
                 const expected = task.solution.criteria[key];
                 if(expected.length === 1) {
-                    if(userCol.criteria !== expected[0]) errors.push(`Criteria for ${key} is incorrect. Remember quotes for strings!`);
+                    if(userCol.criteria.replace(/\s/g, '').toLowerCase() !== expected[0].replace(/\s/g, '').toLowerCase()) 
+                        errors.push(`Criteria for <b>${key}</b> is incorrect. Expected: <code>${expected[0]}</code>`);
                 } else {
-                    // Handling OR logic for Task 3
-                    if(userCol.criteria !== expected[0] && userCol.or !== expected[1]) {
-                        errors.push(`Logic for ${key} is incorrect. Check your Criteria vs Or rows.`);
-                    }
+                    if(userCol.criteria !== expected[0] || userCol.or !== expected[1]) 
+                        errors.push(`Logic for <b>${key}</b> is incorrect. Ensure OR conditions are on different rows.`);
                 }
             }
 
-            // 4. Check Sort
             if(task.solution.sort) {
                 for(let key in task.solution.sort) {
                     const userCol = userGrid.find(u => u.field.toLowerCase() === key.toLowerCase());
-                    if(userCol && !userCol.sort.startsWith(task.solution.sort[key].toLowerCase().substring(0,3))) {
-                        errors.push(`Incorrect sorting on ${key}.`);
-                    }
+                    if(!userCol || !userCol.sort.startsWith(task.solution.sort[key].toLowerCase().substring(0,3))) 
+                        errors.push(`Incorrect sort for <b>${key}</b>. It should be ${task.solution.sort[key]}.`);
                 }
             }
 
-            // Display Feedback
             feedbackEl.classList.remove('hidden');
             if(errors.length === 0) {
                 feedbackEl.className = "p-6 rounded-xl border-2 bg-green-50 border-green-200 text-green-800";
                 titleEl.innerText = "Correct! Well done.";
-                msgEl.innerText = "You have successfully constructed the QBE grid matching the exam requirements.";
+                msgEl.innerText = "The grid is perfectly constructed.";
                 iconEl.innerHTML = '<svg class="w-8 h-8 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>';
                 if(currentTaskIdx < tasks.length - 1) nextBtn.classList.remove('hidden');
             } else {
                 feedbackEl.className = "p-6 rounded-xl border-2 bg-red-50 border-red-200 text-red-800";
-                titleEl.innerText = "Not quite right...";
-                msgEl.innerHTML = `<ul class="list-disc ml-5">${errors.map(e => `<li>${e}</li>`).join('')}</ul>`;
+                titleEl.innerText = "Errors Found:";
+                msgEl.innerHTML = `<ul class="list-disc ml-5">${errors.slice(0,3).map(e => `<li>${e}</li>`).join('')}</ul>`;
                 iconEl.innerHTML = '<svg class="w-8 h-8 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>';
                 nextBtn.classList.add('hidden');
             }
@@ -291,6 +350,7 @@
 
         function nextTask() {
             currentTaskIdx++;
+            tutorialStep = 0;
             loadTask();
         }
 

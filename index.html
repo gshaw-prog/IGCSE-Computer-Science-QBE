@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QBE Exam Trainer - IGCSE Computer Science</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap');
+        body { font-family: 'DM Sans', sans-serif; background-color: #f8fafc; }
+        .qbe-table input[type="text"] {
+            width: 100%; border: none; background: transparent; padding: 4px; outline: none;
+        }
+        .qbe-table td { border: 1px solid #cbd5e1; height: 40px; }
+        .qbe-table th { background-color: #f1f5f9; text-align: left; padding-left: 12px; font-weight: 600; font-size: 0.875rem; color: #475569; width: 120px; }
+        .check-box { width: 20px; height: 20px; cursor: pointer; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 border-b pb-4 flex justify-between items-end">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">QBE Interactive Trainer</h1>
+                <p class="text-slate-500">IGCSE Computer Science (0478) Database Mastery</p>
+            </div>
+            <div class="text-right">
+                <span id="progress-text" class="text-sm font-bold text-blue-600 uppercase tracking-widest">Task 1 of 3</span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Panel: Instructions & Data -->
+            <div class="lg:col-span-1 space-y-6">
+                <section class="bg-white p-6 rounded-xl shadow-sm border">
+                    <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        Current Task
+                    </h2>
+                    <p id="task-requirement" class="text-slate-700 leading-relaxed"></p>
+                </section>
+
+                <section class="bg-white p-6 rounded-xl shadow-sm border overflow-x-auto">
+                    <h2 class="text-lg font-bold mb-4">Reference Table: COMPUTERS</h2>
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50">
+                                <th class="border p-2">ProdID</th>
+                                <th class="border p-2">Brand</th>
+                                <th class="border p-2">Type</th>
+                                <th class="border p-2">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reference-data">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+
+            <!-- Right Panel: QBE Grid -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white p-8 rounded-xl shadow-md border relative">
+                    <h2 class="text-xl font-bold mb-6 text-slate-800">Query-by-Example Grid</h2>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="qbe-table w-full border-collapse mb-6">
+                            <tr id="row-field">
+                                <th>Field:</th>
+                                <td><input type="text" data-row="field" data-col="0"></td>
+                                <td><input type="text" data-row="field" data-col="1"></td>
+                                <td><input type="text" data-row="field" data-col="2"></td>
+                                <td><input type="text" data-row="field" data-col="3"></td>
+                            </tr>
+                            <tr id="row-table">
+                                <th>Table:</th>
+                                <td><input type="text" data-row="table" data-col="0"></td>
+                                <td><input type="text" data-row="table" data-col="1"></td>
+                                <td><input type="text" data-row="table" data-col="2"></td>
+                                <td><input type="text" data-row="table" data-col="3"></td>
+                            </tr>
+                            <tr id="row-sort">
+                                <th>Sort:</th>
+                                <td><input type="text" data-row="sort" data-col="0" placeholder="Asc/Desc"></td>
+                                <td><input type="text" data-row="sort" data-col="1" placeholder="Asc/Desc"></td>
+                                <td><input type="text" data-row="sort" data-col="2" placeholder="Asc/Desc"></td>
+                                <td><input type="text" data-row="sort" data-col="3" placeholder="Asc/Desc"></td>
+                            </tr>
+                            <tr id="row-show">
+                                <th>Show:</th>
+                                <td class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="0"></td>
+                                <td class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="1"></td>
+                                <td class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="2"></td>
+                                <td class="text-center"><input type="checkbox" class="check-box" data-row="show" data-col="3"></td>
+                            </tr>
+                            <tr id="row-criteria">
+                                <th>Criteria:</th>
+                                <td><input type="text" data-row="criteria" data-col="0"></td>
+                                <td><input type="text" data-row="criteria" data-col="1"></td>
+                                <td><input type="text" data-row="criteria" data-col="2"></td>
+                                <td><input type="text" data-row="criteria" data-col="3"></td>
+                            </tr>
+                            <tr id="row-or">
+                                <th>Or:</th>
+                                <td><input type="text" data-row="or" data-col="0"></td>
+                                <td><input type="text" data-row="or" data-col="1"></td>
+                                <td><input type="text" data-row="or" data-col="2"></td>
+                                <td><input type="text" data-row="or" data-col="3"></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="checkAnswer()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg active:scale-95">
+                            Submit Answer
+                        </button>
+                        <button onclick="clearGrid()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-8 rounded-lg transition-all">
+                            Clear Grid
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback" class="hidden p-6 rounded-xl border-2">
+                    <div class="flex items-start gap-4">
+                        <div id="feedback-icon" class="mt-1"></div>
+                        <div>
+                            <h3 id="feedback-title" class="font-bold text-lg"></h3>
+                            <p id="feedback-msg" class="text-slate-600 mt-1"></p>
+                            <button id="next-btn" onclick="nextTask()" class="hidden mt-4 bg-slate-900 text-white px-6 py-2 rounded-md font-medium">Next Task →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tasks = [
+            {
+                id: 1,
+                requirement: "Display the <b>Brand</b>, <b>Type</b>, and <b>Price</b> for all items where the <b>Type</b> is \"Laptop\". Sort the results by <b>Price</b> in ascending order.",
+                solution: {
+                    fields: ["Brand", "Type", "Price"],
+                    criteria: { "Type": ["\"Laptop\""] },
+                    sort: { "Price": "Ascending" },
+                    show: ["Brand", "Type", "Price"]
+                }
+            },
+            {
+                id: 2,
+                requirement: "Display the <b>ProdID</b> and <b>StockLevel</b> for any \"Apex\" brand computer that has a <b>StockLevel</b> of less than 10.",
+                solution: {
+                    fields: ["Brand", "ProdID", "StockLevel"],
+                    criteria: { "Brand": ["\"Apex\""], "StockLevel": ["< 10"] },
+                    show: ["ProdID", "StockLevel"]
+                }
+            },
+            {
+                id: 3,
+                requirement: "Show the <b>Brand</b> and <b>Price</b> for computers that are either \"Desktops\" OR have a <b>Price</b> greater than 1000.",
+                solution: {
+                    fields: ["Type", "Brand", "Price"],
+                    criteria: { "Type": ["\"Desktop\""], "Price": ["", "> 1000"] }, // Note: "" for first row if logic is OR
+                    show: ["Brand", "Price"]
+                }
+            }
+        ];
+
+        const computersData = [
+            { id: 'CP01', b: 'Apex', t: 'Laptop', p: 450 },
+            { id: 'CP02', b: 'Zenith', t: 'Desktop', p: 800 },
+            { id: 'CP03', b: 'Apex', t: 'Desktop', p: 600 },
+            { id: 'CP04', b: 'Byte', t: 'Laptop', p: 350 },
+            { id: 'CP05', b: 'Zenith', t: 'Laptop', p: 1200 },
+        ];
+
+        let currentTaskIdx = 0;
+
+        function init() {
+            renderData();
+            loadTask();
+        }
+
+        function renderData() {
+            const tbody = document.getElementById('reference-data');
+            tbody.innerHTML = computersData.map(d => `
+                <tr class="hover:bg-slate-50">
+                    <td class="border p-2">${d.id}</td>
+                    <td class="border p-2">${d.b}</td>
+                    <td class="border p-2">${d.t}</td>
+                    <td class="border p-2">$${d.p}</td>
+                </tr>
+            `).join('');
+        }
+
+        function loadTask() {
+            const task = tasks[currentTaskIdx];
+            document.getElementById('task-requirement').innerHTML = task.requirement;
+            document.getElementById('progress-text').innerText = `Task ${task.id} of ${tasks.length}`;
+            document.getElementById('feedback').classList.add('hidden');
+            clearGrid();
+        }
+
+        function clearGrid() {
+            document.querySelectorAll('input[type="text"]').forEach(i => i.value = "");
+            document.querySelectorAll('input[type="checkbox"]').forEach(i => i.checked = false);
+        }
+
+        function checkAnswer() {
+            const task = tasks[currentTaskIdx];
+            const feedbackEl = document.getElementById('feedback');
+            const titleEl = document.getElementById('feedback-title');
+            const msgEl = document.getElementById('feedback-msg');
+            const iconEl = document.getElementById('feedback-icon');
+            const nextBtn = document.getElementById('next-btn');
+
+            // Collect User Inputs
+            let userGrid = [];
+            for(let col=0; col<4; col++) {
+                let colData = {
+                    field: document.querySelector(`input[data-row="field"][data-col="${col}"]`).value.trim(),
+                    table: document.querySelector(`input[data-row="table"][data-col="${col}"]`).value.trim(),
+                    sort: document.querySelector(`input[data-row="sort"][data-col="${col}"]`).value.trim().toLowerCase(),
+                    show: document.querySelector(`input[data-row="show"][data-col="${col}"]`).checked,
+                    criteria: document.querySelector(`input[data-row="criteria"][data-col="${col}"]`).value.trim(),
+                    or: document.querySelector(`input[data-row="or"][data-col="${col}"]`).value.trim()
+                };
+                if(colData.field) userGrid.push(colData);
+            }
+
+            // Simple Validation Logic
+            let errors = [];
+            
+            // 1. Check required fields
+            task.solution.fields.forEach(f => {
+                if(!userGrid.find(u => u.field.toLowerCase() === f.toLowerCase())) {
+                    errors.push(`Missing field: ${f}`);
+                }
+            });
+
+            // 2. Check Show status
+            userGrid.forEach(u => {
+                const shouldShow = task.solution.show.some(s => s.toLowerCase() === u.field.toLowerCase());
+                if(shouldShow && !u.show) errors.push(`Field '${u.field}' should be shown.`);
+                if(!shouldShow && u.show) errors.push(`Field '${u.field}' should NOT be shown.`);
+            });
+
+            // 3. Check Criteria (Basic String/Operator Match)
+            for(let key in task.solution.criteria) {
+                const userCol = userGrid.find(u => u.field.toLowerCase() === key.toLowerCase());
+                if(!userCol) continue;
+                
+                const expected = task.solution.criteria[key];
+                if(expected.length === 1) {
+                    if(userCol.criteria !== expected[0]) errors.push(`Criteria for ${key} is incorrect. Remember quotes for strings!`);
+                } else {
+                    // Handling OR logic for Task 3
+                    if(userCol.criteria !== expected[0] && userCol.or !== expected[1]) {
+                        errors.push(`Logic for ${key} is incorrect. Check your Criteria vs Or rows.`);
+                    }
+                }
+            }
+
+            // 4. Check Sort
+            if(task.solution.sort) {
+                for(let key in task.solution.sort) {
+                    const userCol = userGrid.find(u => u.field.toLowerCase() === key.toLowerCase());
+                    if(userCol && !userCol.sort.startsWith(task.solution.sort[key].toLowerCase().substring(0,3))) {
+                        errors.push(`Incorrect sorting on ${key}.`);
+                    }
+                }
+            }
+
+            // Display Feedback
+            feedbackEl.classList.remove('hidden');
+            if(errors.length === 0) {
+                feedbackEl.className = "p-6 rounded-xl border-2 bg-green-50 border-green-200 text-green-800";
+                titleEl.innerText = "Correct! Well done.";
+                msgEl.innerText = "You have successfully constructed the QBE grid matching the exam requirements.";
+                iconEl.innerHTML = '<svg class="w-8 h-8 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>';
+                if(currentTaskIdx < tasks.length - 1) nextBtn.classList.remove('hidden');
+            } else {
+                feedbackEl.className = "p-6 rounded-xl border-2 bg-red-50 border-red-200 text-red-800";
+                titleEl.innerText = "Not quite right...";
+                msgEl.innerHTML = `<ul class="list-disc ml-5">${errors.map(e => `<li>${e}</li>`).join('')}</ul>`;
+                iconEl.innerHTML = '<svg class="w-8 h-8 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>';
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        function nextTask() {
+            currentTaskIdx++;
+            loadTask();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
